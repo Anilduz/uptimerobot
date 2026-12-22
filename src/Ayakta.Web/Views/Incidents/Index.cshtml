@@ -1,0 +1,18 @@
+@model List<Incident>
+@{
+    ViewData["Title"] = L["nav.incidents"];
+    int page = ViewBag.Page;
+}
+<h1>@L["nav.incidents"]</h1>
+<p>@L["incidents.lead"]</p>
+<div data-live><partial name="_IncidentTable" model="(Model.Take(IncidentsController.PageSize).ToList(), true)" /></div>
+<p class="actions">
+    @if (page > 1)
+    {
+        <a href="?page=@(page - 1)">@L["newer"]</a>
+    }
+    @if (Model.Count > IncidentsController.PageSize)
+    {
+        <a href="?page=@(page + 1)">@L["older"]</a>
+    }
+</p>

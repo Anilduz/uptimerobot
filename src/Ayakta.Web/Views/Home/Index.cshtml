@@ -1,0 +1,41 @@
+@{
+    ViewData["BodyClass"] = "home";
+    var target = Current.Cached is not null ? "/app" : (bool)ViewBag.CanRegister ? "/register" : "/login";
+    // One post falls and stands up again when the page opens.
+    const int fallen = 22;
+}
+<section class="hero">
+    <h1>@L["home.title"]</h1>
+    <p>@L["home.lead"]</p>
+    <a class="button" href="@target">@L[target switch { "/app" => "home.open", "/register" => "home.start", _ => "login" }]</a>
+    <div class="fence" aria-hidden="true">
+        @for (var i = 0; i < 36; i++)
+        {
+            <i class="@(i == fallen ? "fallen" : null)"></i>
+        }
+    </div>
+</section>
+<section class="plain">
+    <h2>@L["home.what"]</h2>
+    <dl class="kinds">
+        @foreach (var type in Enum.GetValues<MonitorType>())
+        {
+            <div><dt>@Ui.Type(type)</dt><dd>@L[$"type.{type.ToString().ToLowerInvariant()}.help"]</dd></div>
+        }
+        <div><dt>@L["home.expiry"]</dt><dd>@L["home.expiry_text"]</dd></div>
+    </dl>
+</section>
+<section class="plain split">
+    <div>
+        <h2>@L["home.alerts"]</h2>
+        <p>@L["home.alerts_text"]</p>
+    </div>
+    <div>
+        <h2>@L["home.page"]</h2>
+        <p>@L["home.page_text"]</p>
+    </div>
+    <div>
+        <h2>@L["home.own"]</h2>
+        <p>@L["home.own_text"]</p>
+    </div>
+</section>

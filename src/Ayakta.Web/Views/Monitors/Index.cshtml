@@ -1,0 +1,44 @@
+@model MonitorListModel
+@{
+    ViewData["Title"] = L["nav.monitors"];
+    var down = Model.Monitors.Count(m => m.Status == MonitorStatus.Down);
+    var watched = Model.Monitors.Count(m => m.Status != MonitorStatus.Paused);
+}
+<div data-live>
+    <section class="band @(down > 0 ? "bad" : null)">
+        <h1>@(Model.Monitors.Count == 0 ? L["monitors.none"] : down == 1 ? L["monitors.one_down"] : down > 0 ? L["monitors.some_down", down] : watched == 0 ? L["monitors.all_paused"] : L["monitors.all_up"])</h1>
+        <a class="button" href="/app/monitors/new">@L["monitor.add"]</a>
+    </section>
+    @if (Model.Monitors.Count == 0)
+    {
+        <p class="empty">@L["monitors.first"]</p>
+    }
+    else
+    {
+        <div class="tools">
+            <input type="search" data-filter placeholder="@L["monitors.search"]" aria-label="@L["monitors.search"]">
+            <span class="muted">@L["monitors.bars_hint"]</span>
+        </div>
+        <ul class="rows">
+            @foreach (var m in Model.Monitors)
+            {
+                var u = Model.Uptime[m.Id];
+                <li data-text="@m.Name.ToLower(CultureInfo.CurrentCulture) @m.Target.ToLowerInvariant()">
+                    <partial name="_Post" model="m.Status" />
+                    <div class="who">
+                        <a href="/app/monitors/@m.Id">@m.Name</a>
+                        <small>@Ui.Type(m.Type)@(m.Target != "" ? ", " + m.Target + (m.Port is { } p ? ":" + p : "") : "")</small>
+                        @if (m.Status == MonitorStatus.Down)
+                        {
+                            <small class="why">@L.Error(m.LastError, m.LastStatusCode), @L.Duration(Ui.Now - m.StatusSinceUtc)</small>
+                        }
+                    </div>
+                    <span class="num">@(m.LastResponseMs is { } ms ? L["ms", ms] : "")</span>
+                    <partial name="_Bars" model="u" />
+                    <span class="num strong">@L.Percent(u.Percent)</span>
+                </li>
+            }
+        </ul>
+        <p class="empty" data-nomatch hidden>@L["monitors.no_match"]</p>
+    }
+</div>

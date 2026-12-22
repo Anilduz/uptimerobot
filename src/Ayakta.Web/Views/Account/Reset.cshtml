@@ -1,0 +1,12 @@
+@model string
+@{ ViewData["Title"] = L["reset.title"]; }
+<div class="narrow">
+    <h1>@L["reset.title"]</h1>
+    <partial name="_Errors" />
+    <form method="post" asp-antiforgery="true" action="/reset" class="form">
+        <input type="hidden" name="token" value="@Model">
+        <label>@L["password.new"]<input name="password" type="password" autocomplete="new-password" minlength="@AccountController.MinPassword" required autofocus>
+            <small>@L["password.hint", AccountController.MinPassword]</small></label>
+        <button class="button">@L["reset.title"]</button>
+    </form>
+</div>

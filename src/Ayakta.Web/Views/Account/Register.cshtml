@@ -1,0 +1,15 @@
+@model CredentialsForm
+@{ ViewData["Title"] = L["register"]; }
+<div class="narrow">
+    <h1>@L["register"]</h1>
+    <partial name="_Errors" />
+    <form method="post" class="form">
+        <input type="hidden" name="TimeZone" data-timezone>
+        <label>@L["email"]<input asp-for="Email" type="email" autocomplete="username" required autofocus></label>
+        <label>@L["password"]<input name="Password" type="password" autocomplete="new-password" minlength="@AccountController.MinPassword" required>
+            <small>@L["password.hint", AccountController.MinPassword]</small></label>
+        <p class="muted">@L["register.privacy"] <a href="/privacy">@L["privacy.title"]</a></p>
+        <button class="button">@L["register"]</button>
+    </form>
+    <p>@L["register.have_account"] <a href="/login">@L["login"]</a></p>
+</div>

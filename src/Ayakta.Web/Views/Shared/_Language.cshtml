@@ -1,0 +1,10 @@
+@{ var here = Context.Request.Method == "GET" ? Context.Request.Path + Context.Request.QueryString : "/"; }
+<details class="menu language">
+    <summary aria-label="@L["language"]">@Languages.All.First(x => x.Code == L.Language).Name</summary>
+    <div>
+        @foreach (var (code, name) in Languages.All)
+        {
+            <a href="/lang/@code?returnUrl=@Uri.EscapeDataString(here)" lang="@code" aria-current="@(code == L.Language ? "true" : null)">@name</a>
+        }
+    </div>
+</details>

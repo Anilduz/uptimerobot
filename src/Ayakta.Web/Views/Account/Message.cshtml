@@ -1,0 +1,7 @@
+@model (string Title, string Text)
+@{ ViewData["Title"] = L[Model.Title]; }
+<div class="narrow">
+    <h1>@L[Model.Title]</h1>
+    <p>@L[Model.Text]</p>
+    <p><a class="button" href="/login">@L["login"]</a></p>
+</div>

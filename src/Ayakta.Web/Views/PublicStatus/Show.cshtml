@@ -1,0 +1,82 @@
+@model StatusPageModel
+@{
+    Layout = null;
+    var down = Model.DownCount;
+    // Pages that were just loaded show every monitor as pending; that is not a reason to claim all is well.
+    var unknown = Model.Monitors.Count == 0 || Model.Monitors.All(m => m.Status == MonitorStatus.Pending);
+}
+<!DOCTYPE html>
+<html lang="@L.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Model.Page.Title</title>
+    @if (Model.Page.Description is { Length: > 0 } text)
+    {
+        <meta name="description" content="@text">
+    }
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true">
+    <script src="/js/site.js" defer asp-append-version="true"></script>
+</head>
+<body class="status-page" data-refresh="60">
+    <main id="main">
+        <header class="heading">
+            <div><h1>@Model.Page.Title</h1>
+                @if (Model.Page.Description is { Length: > 0 } d)
+                {
+                    <p>@d</p>
+                }
+            </div>
+            <details class="menu language">
+                <summary aria-label="@L["language"]">@Languages.All.First(x => x.Code == L.Language).Name</summary>
+                <div>
+                    @foreach (var (code, name) in Languages.All)
+                    {
+                        <a href="?lang=@code" lang="@code">@name</a>
+                    }
+                </div>
+            </details>
+        </header>
+        <div data-live>
+            <section class="band @(down > 0 ? "bad" : null)">
+                <h2>@(unknown ? L["public.unknown"] : down == 0 ? L["public.all_up"] : down == Model.Monitors.Count ? L["public.all_down"] : L["public.some_down"])</h2>
+                <p>@L["public.updated"] <time datetime="@Ui.Now.ToString("O")">@Ui.Time(Ui.Now) UTC</time></p>
+            </section>
+            @foreach (var m in Model.Monitors)
+            {
+                var u = Model.Uptime[m.Id];
+                <section class="service">
+                    <div><h3>@m.Name</h3>
+                        @if (Model.InMaintenance.Contains(m.Id))
+                        {
+                            <span class="post paused"><i aria-hidden="true"></i>@L["public.maintenance"]</span>
+                        }
+                        else
+                        {
+                            <partial name="_Post" model="m.Status" />
+                        }
+                    </div>
+                    <partial name="_Bars" model="u" />
+                    <div class="ends"><span><span class="wide">@L["public.days_ago", 90]</span><span class="slim">@L["public.days_ago", 45]</span></span><span>@L["public.uptime", L.Percent(u.Percent)]</span><span>@L["public.today"]</span></div>
+                </section>
+            }
+            <section class="block">
+                <h2>@L["public.incidents"]</h2>
+                @if (Model.Incidents.Count == 0)
+                {
+                    <p class="muted">@L["public.no_incidents"]</p>
+                }
+                <ul class="log">
+                    @foreach (var i in Model.Incidents)
+                    {
+                        <li><b>@i.Monitor!.Name</b> <span>@(i.ResolvedAtUtc is { } end ? L["public.was_down", L.Duration(end - i.StartedAtUtc)] : L["public.is_down", L.Duration(Ui.Now - i.StartedAtUtc)])</span>
+                            <time datetime="@i.StartedAtUtc.ToString("O")">@Ui.Time(i.StartedAtUtc) UTC</time></li>
+                    }
+                </ul>
+            </section>
+        </div>
+    </main>
+    <footer class="bottom"><a href="/">Ayakta</a><a href="/privacy">@L["privacy.title"]</a></footer>
+</body>
+</html>

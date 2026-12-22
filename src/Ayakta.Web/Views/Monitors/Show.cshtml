@@ -1,0 +1,103 @@
+@model MonitorDetailModel
+@{
+    var m = Model.Monitor;
+    ViewData["Title"] = m.Name;
+    var timed = m.Type != MonitorType.Heartbeat;
+}
+<div data-live>
+    <section class="band @(m.Status == MonitorStatus.Down ? "bad" : null)">
+        <div>
+            <h1>@m.Name</h1>
+            <p>
+                <partial name="_Post" model="m.Status" />
+                @L["since", L.Duration(Ui.Now - m.StatusSinceUtc)]
+                @if (m.Status == MonitorStatus.Down)
+                {
+                    <strong>@L.Error(m.LastError, m.LastStatusCode)</strong>
+                }
+            </p>
+            @if (m.Target != "")
+            {
+                <p class="target">@m.Target@(m.Port is { } port ? ":" + port : "")</p>
+            }
+        </div>
+        <div class="actions">
+            <a class="button quiet" href="/app/monitors/@m.Id/edit">@L["edit"]</a>
+            @if (m.Status == MonitorStatus.Paused)
+            {
+                <form method="post" asp-antiforgery="true" action="/app/monitors/@m.Id/resume"><button class="button">@L["resume"]</button></form>
+            }
+            else
+            {
+                <form method="post" asp-antiforgery="true" action="/app/monitors/@m.Id/pause"><button class="button quiet">@L["pause"]</button></form>
+                if (timed)
+                {
+                    <form method="post" asp-antiforgery="true" action="/app/monitors/@m.Id/check"><button class="button">@L["check_now"]</button></form>
+                }
+            }
+        </div>
+    </section>
+
+    @if (m.Type == MonitorType.Heartbeat)
+    {
+        <section class="block">
+            <h2>@L["heartbeat.address"]</h2>
+            <p>@L["heartbeat.how", Ui.Interval(m.IntervalSeconds), Ui.Interval(m.GraceSeconds)]</p>
+            <pre><code>curl -fsS @Model.BaseUrl/hb/@m.HeartbeatToken</code></pre>
+            <p class="muted">@(m.LastHeartbeatAtUtc is { } hb ? L["heartbeat.last", Ui.Time(hb)] : L["heartbeat.waiting"])</p>
+        </section>
+    }
+
+    <section class="block">
+        <h2>@L["uptime"]</h2>
+        <partial name="_Bars" model="Model.Uptime" />
+        <dl class="facts">
+            @for (var i = 0; i < MonitorsController.Periods.Length; i++)
+            {
+                <div><dt>@(MonitorsController.Periods[i] == 1 ? L["period.24h"] : L["period.days", MonitorsController.Periods[i]])</dt><dd>@L.Percent(Model.Percents[i])</dd></div>
+            }
+        </dl>
+    </section>
+
+    <section class="block">
+        <dl class="facts">
+            <div><dt>@L["last_check"]</dt><dd>@(m.LastCheckAtUtc is { } last ? Ui.Ago(last) : "–")</dd></div>
+            <div><dt>@L["interval"]</dt><dd>@Ui.Interval(m.IntervalSeconds)</dd></div>
+            @if (m.SslExpiresAtUtc is { } ssl)
+            {
+                <div><dt>@L["ssl"]</dt><dd>@Ui.DaysLeft(ssl)<small>@Ui.Date(ssl)</small></dd></div>
+            }
+            @if (m.DomainExpiresAtUtc is { } domain)
+            {
+                <div><dt>@L["domain"]</dt><dd>@Ui.DaysLeft(domain)<small>@Ui.Date(domain)</small></dd></div>
+            }
+            <div><dt>@L["nav.contacts"]</dt><dd>@(m.Contacts.Count == 0 ? L["none"] : string.Join(", ", m.Contacts.Select(c => c.Name)))</dd></div>
+        </dl>
+    </section>
+</div>
+
+@if (timed)
+{
+    <section class="block chart" data-chart="/app/monitors/@m.Id/series" data-label-avg="@L["chart.avg"]" data-label-max="@L["chart.max"]" data-empty="@L["chart.empty"]" data-ms="@L["ms", "{0}"]">
+        <div class="chart-head">
+            <h2>@L["chart.title"]</h2>
+            <div class="switch" role="group" aria-label="@L["chart.range"]">
+                @foreach (var (range, days) in new[] { ("24h", 1), ("7d", 7), ("30d", 30), ("90d", 90) })
+                {
+                    <button type="button" data-range="@range" aria-pressed="@(days == 1 ? "true" : "false")">@(days == 1 ? L["period.24h"] : L["period.days", days])</button>
+                }
+            </div>
+        </div>
+        <div class="plot"></div>
+        <details><summary>@L["chart.table"]</summary><div class="scroll"><table><thead><tr><th>@L["chart.time"]</th><th>@L["chart.avg"]</th><th>@L["chart.max"]</th></tr></thead><tbody></tbody></table></div></details>
+    </section>
+}
+
+<section class="block">
+    <h2>@L["nav.incidents"]</h2>
+    <partial name="_IncidentTable" model="(Model.Incidents, false)" />
+</section>
+
+<form method="post" asp-antiforgery="true" action="/app/monitors/@m.Id/delete" data-confirm="@L["monitor.delete_confirm", m.Name]">
+    <button class="link danger">@L["monitor.delete"]</button>
+</form>

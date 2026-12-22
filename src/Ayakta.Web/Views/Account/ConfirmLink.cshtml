@@ -1,0 +1,11 @@
+@model string
+@{ ViewData["Title"] = L["confirm.title"]; }
+<div class="narrow">
+    <h1>@L["confirm.title"]</h1>
+    <p>@L["confirm.lead"]</p>
+    <form method="post" asp-antiforgery="true" action="@Context.Request.Path" class="form">
+        <input type="hidden" name="token" value="@Model">
+        <button class="button">@L["confirm.button"]</button>
+        <p class="muted">@L["login.privacy"] <a href="/privacy">@L["privacy.title"]</a></p>
+    </form>
+</div>

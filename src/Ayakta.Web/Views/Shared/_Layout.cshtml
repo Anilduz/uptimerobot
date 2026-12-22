@@ -1,0 +1,77 @@
+@{
+    var user = Current.Cached;
+    var path = Context.Request.Path.Value ?? "/";
+    var inApp = user is not null && (path.StartsWith("/app") || path.StartsWith("/admin"));
+    (string Url, string Key)[] nav =
+    [
+        ("/app", "nav.monitors"), ("/app/incidents", "nav.incidents"), ("/app/status-pages", "nav.pages"),
+        ("/app/maintenance", "nav.maintenance"), ("/app/contacts", "nav.contacts"),
+    ];
+    bool Active(string url) => url == "/app" ? path == "/app" || path.StartsWith("/app/monitors") : path.StartsWith(url);
+}
+<!DOCTYPE html>
+<html lang="@L.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(ViewData["Title"] is string t ? t + " | Ayakta" : "Ayakta")</title>
+    <meta name="description" content="@L["home.lead"]">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true">
+    <script src="/js/site.js" defer asp-append-version="true"></script>
+</head>
+<body class="@ViewData["BodyClass"]" data-app="@(inApp ? "1" : null)">
+    <a class="skip" href="#main">@L["skip"]</a>
+    <header class="top">
+        <a class="logo" href="@(user is null ? "/" : "/app")">
+            <svg viewBox="0 0 26 24" aria-hidden="true"><rect x="1" y="3" width="5" height="18" rx="1.5" /><rect x="9" y="3" width="5" height="18" rx="1.5" /><rect x="17" y="3" width="5" height="18" rx="1.5" /></svg>
+            Ayakta
+        </a>
+        @if (inApp)
+        {
+            <nav aria-label="@L["nav.main"]">
+                @foreach (var (url, key) in nav)
+                {
+                    <a href="@url" aria-current="@(Active(url) ? "page" : null)">@L[key]</a>
+                }
+            </nav>
+        }
+        <div class="top-end">
+            @if (user is null)
+            {
+                <partial name="_Language" />
+                <a href="/login">@L["login"]</a>
+            }
+            else
+            {
+                <details class="menu">
+                    <summary>@L["nav.account"]</summary>
+                    <div>
+                        <span class="muted">@user.Email</span>
+                        <a href="/app">@L["nav.monitors"]</a>
+                        <a href="/app/account">@L["account.title"]</a>
+                        @if (user.IsAdmin)
+                        {
+                            <a href="/admin">@L["admin.title"]</a>
+                        }
+                        <form method="post" asp-antiforgery="true" action="/logout"><button class="link">@L["logout"]</button></form>
+                        <partial name="_Language" />
+                    </div>
+                </details>
+            }
+        </div>
+    </header>
+    <main id="main">
+        @if (TempData["Done"] is string done)
+        {
+            <p class="toast" role="status">@done</p>
+        }
+        @RenderBody()
+    </main>
+    <footer class="bottom">
+        <a href="/privacy">@L["privacy.title"]</a>
+        <a href="https://github.com/Anilduz/uptimerobot">@L["footer.source"]</a>
+    </footer>
+</body>
+</html>

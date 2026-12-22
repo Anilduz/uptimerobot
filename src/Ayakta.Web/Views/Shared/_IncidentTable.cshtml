@@ -1,0 +1,37 @@
+@model (List<Incident> Items, bool ShowMonitor)
+@if (Model.Items.Count == 0)
+{
+    <p class="muted">@L["incidents.none"]</p>
+}
+else
+{
+    <div class="scroll">
+        <table>
+            <thead><tr>
+                @if (Model.ShowMonitor)
+                {
+                    <th>@L["monitor"]</th>
+                }
+                <th>@L["incident.reason"]</th><th>@L["incident.started"]</th><th>@L["incident.duration"]</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr>
+                        @if (Model.ShowMonitor)
+                        {
+                            <td><a href="/app/monitors/@i.MonitorId">@i.Monitor!.Name</a></td>
+                        }
+                        <td>@L.Error(i.Error, i.StatusCode)</td>
+                        <td>@Ui.Time(i.StartedAtUtc)</td>
+                        <td>@L.Duration((i.ResolvedAtUtc ?? Ui.Now) - i.StartedAtUtc)
+                            @if (i.ResolvedAtUtc is null)
+                            {
+                                <strong class="why">@L["incident.open"]</strong>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

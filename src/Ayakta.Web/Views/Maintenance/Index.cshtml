@@ -1,0 +1,53 @@
+@model List<MaintenanceWindow>
+@{
+    ViewData["Title"] = L["nav.maintenance"];
+    MaintenanceController.WindowForm f = ViewBag.Form;
+    List<SiteMonitor> monitors = ViewBag.Monitors;
+}
+<h1>@L["nav.maintenance"]</h1>
+<p>@L["maintenance.lead"]</p>
+@if (Model.Count > 0)
+{
+    <ul class="rows simple">
+        @foreach (var w in Model)
+        {
+            <li>
+                <div class="who"><b>@w.Name</b>
+                    <small>@w.StartsAtLocal.ToString("g", CultureInfo.CurrentCulture) (@w.TimeZoneId), @L.Duration(TimeSpan.FromMinutes(w.DurationMinutes)), @L["repeat." + w.Repeat.ToString().ToLowerInvariant()]</small>
+                    <small>@(w.AllMonitors ? L["maintenance.all"] : string.Join(", ", w.Monitors.Select(m => m.Name)))</small>
+                    @if (MaintenanceSchedule.IsActive(w, Ui.Now))
+                    {
+                        <small class="why">@L["maintenance.active"]</small>
+                    }
+                    else if (MaintenanceSchedule.IsOver(w, Ui.Now))
+                    {
+                        <small>@L["maintenance.over"]</small>
+                    }
+                </div>
+                <form method="post" asp-antiforgery="true" action="/app/maintenance/@w.Id/delete" data-confirm="@L["maintenance.delete_confirm", w.Name]"><button class="link danger">@L["delete"]</button></form>
+            </li>
+        }
+    </ul>
+}
+<section class="block medium">
+    <h2>@L["maintenance.add"]</h2>
+    <partial name="_Errors" />
+    <form method="post" class="form">
+        <label>@L["name"]<input name="Name" value="@f.Name" maxlength="100" required></label>
+        <div class="pair">
+            <label>@L["maintenance.start"]<input name="StartsAt" type="datetime-local" value="@f.StartsAt?.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)" required><small>@Current.User.TimeZoneId</small></label>
+            <label>@L["maintenance.duration"]<input name="DurationMinutes" type="number" min="1" max="43200" value="@f.DurationMinutes" required></label>
+        </div>
+        <label>@L["maintenance.repeat"]
+            <select name="Repeat">
+                @foreach (var r in Enum.GetValues<RepeatRule>())
+                {
+                    <option value="@r" selected="@(f.Repeat == r)">@L["repeat." + r.ToString().ToLowerInvariant()]</option>
+                }
+            </select></label>
+        <label class="check"><input type="checkbox" name="AllMonitors" value="true" checked="@f.AllMonitors" data-toggles="pick"> @L["maintenance.all"]</label>
+        <input type="hidden" name="AllMonitors" value="false">
+        <fieldset id="pick"><legend>@L["maintenance.which"]</legend><partial name="_MonitorPicker" model="(monitors, f.MonitorIds)" /></fieldset>
+        <button class="button">@L["maintenance.add"]</button>
+    </form>
+</section>

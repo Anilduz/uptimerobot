@@ -1,0 +1,10 @@
+@model int
+@{
+    var key = Model switch { 404 => "error404", 429 => "error429", _ => "error500" };
+    ViewData["Title"] = L[key + ".title"];
+}
+<div class="narrow">
+    <h1>@L[key + ".title"]</h1>
+    <p>@L[key + ".text"]</p>
+    <p><a class="button" href="/">@L["error.home"]</a></p>
+</div>

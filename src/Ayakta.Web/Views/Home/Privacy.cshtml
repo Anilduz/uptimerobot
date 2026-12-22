@@ -1,0 +1,26 @@
+@model SiteSettings
+@{ ViewData["Title"] = L["privacy.title"]; }
+<article class="narrow prose">
+    <h1>@L["privacy.title"]</h1>
+    <h2>@L["privacy.who"]</h2>
+    @if (Model.ControllerName == "")
+    {
+        <p class="note">@L["privacy.missing"]</p>
+    }
+    else
+    {
+        <p>@Model.ControllerName<br>@Model.ControllerAddress<br>@Model.ControllerEmail</p>
+    }
+    <h2>@L["privacy.what"]</h2>
+    <p>@L["privacy.what_text"]</p>
+    <h2>@L["privacy.why"]</h2>
+    <p>@L["privacy.why_text"]</p>
+    <h2>@L["privacy.share"]</h2>
+    <p>@L["privacy.share_text"]</p>
+    <h2>@L["privacy.long"]</h2>
+    <p>@L["privacy.long_text", Model.RawRetentionDays, Model.HistoryRetentionDays]</p>
+    <h2>@L["privacy.cookies"]</h2>
+    <p>@L["privacy.cookies_text"]</p>
+    <h2>@L["privacy.rights"]</h2>
+    <p>@L["privacy.rights_text"]</p>
+</article>

@@ -1,0 +1,26 @@
+@model StatusPagesController.PageForm
+@{ ViewData["Title"] = Model.Id is null ? L["page.add"] : L["page.edit"]; }
+<div class="medium">
+    <h1>@ViewData["Title"]</h1>
+    <partial name="_Errors" />
+    <form method="post" class="form">
+        <label>@L["page.title"]<input asp-for="Title" maxlength="100" required></label>
+        <label>@L["page.slug"]<input asp-for="Slug" maxlength="60" pattern="[a-zA-Z0-9\-]+" autocomplete="off" required><small>@Context.Request.Host/s/…</small></label>
+        <label>@L["page.description"]<textarea asp-for="Description" rows="3" maxlength="500"></textarea></label>
+        <label>@L["language"]
+            <select name="Language">
+                @foreach (var (code, name) in Languages.All)
+                {
+                    <option value="@code" selected="@(Model.Language == code)">@name</option>
+                }
+            </select></label>
+        <fieldset><legend>@L["page.monitors"]</legend><partial name="_MonitorPicker" model="((List<SiteMonitor>)ViewBag.Monitors, Model.MonitorIds)" /></fieldset>
+        <label class="check"><input asp-for="IsPublished"> @L["page.published"]</label>
+        <label class="check"><input asp-for="AllowIndexing"> @L["page.indexing"]</label>
+        <div class="actions"><button class="button">@L["save"]</button><a href="/app/status-pages">@L["cancel"]</a></div>
+    </form>
+    @if (Model.Id is { } id)
+    {
+        <form method="post" asp-antiforgery="true" action="/app/status-pages/@id/delete" data-confirm="@L["page.delete_confirm", Model.Title]"><button class="link danger">@L["page.delete"]</button></form>
+    }
+</div>

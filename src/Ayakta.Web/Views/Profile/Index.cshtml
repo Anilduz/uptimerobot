@@ -1,0 +1,54 @@
+@model User
+@{ ViewData["Title"] = L["account.title"]; }
+<div class="medium">
+    <h1>@L["account.title"]</h1>
+    <partial name="_Errors" />
+    <p>@Model.Email @(Model.EmailVerified ? "" : $"({L["contact.unverified"]})")</p>
+
+    <section class="block">
+        <h2>@L["account.timezone"]</h2>
+        <form method="post" asp-antiforgery="true" action="/app/account/timezone" class="form">
+            <label>@L["account.timezone_hint"]
+                <select name="timeZone">
+                    @foreach (var z in TimeZoneInfo.GetSystemTimeZones().Select(z => z.Id).Append(Model.TimeZoneId).Distinct().Order())
+                    {
+                        <option selected="@(z == Model.TimeZoneId)">@z</option>
+                    }
+                </select></label>
+            <button class="button">@L["save"]</button>
+        </form>
+    </section>
+    <section class="block">
+        <h2>@L["account.password"]</h2>
+        <form method="post" asp-antiforgery="true" action="/app/account/password" class="form">
+            <label>@L["account.current_password"]<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label>@L["password.new"]<input name="newPassword" type="password" autocomplete="new-password" minlength="@AccountController.MinPassword" required><small>@L["password.hint", AccountController.MinPassword]</small></label>
+            <button class="button">@L["account.password"]</button>
+        </form>
+    </section>
+    <section class="block">
+        <h2>@L["account.api"]</h2>
+        <p>@L["account.api_text"]</p>
+        @if (ViewBag.NewKey is string key)
+        {
+            <p class="note">@L["account.api_once"]</p>
+            <pre><code>@key</code></pre>
+        }
+        <pre><code>curl -H "Authorization: Bearer ay_…" @Context.Request.Scheme://@Context.Request.Host/api/v1/monitors</code></pre>
+        <div class="actions">
+            <form method="post" asp-antiforgery="true" action="/app/account/api-key" data-confirm="@(Model.ApiKeyHash is null ? null : L["account.api_replace_confirm"])"><button class="button">@L[Model.ApiKeyHash is null ? "account.api_create" : "account.api_replace"]</button></form>
+            @if (Model.ApiKeyHash is not null)
+            {
+                <form method="post" asp-antiforgery="true" action="/app/account/api-key/delete"><button class="link danger">@L["account.api_delete"]</button></form>
+            }
+        </div>
+    </section>
+    <section class="block">
+        <h2>@L["account.delete"]</h2>
+        <p>@L["account.delete_text"]</p>
+        <form method="post" asp-antiforgery="true" action="/app/account/delete" class="form" data-confirm="@L["account.delete_confirm"]">
+            <label>@L["password"]<input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="button bad">@L["account.delete"]</button>
+        </form>
+    </section>
+</div>

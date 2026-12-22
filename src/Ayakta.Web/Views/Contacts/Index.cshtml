@@ -1,0 +1,66 @@
+@model List<AlertContact>
+@{
+    ViewData["Title"] = L["nav.contacts"];
+    ContactsController.ContactForm f = ViewBag.Form;
+    List<OutboxMessage> messages = ViewBag.Messages;
+}
+<h1>@L["nav.contacts"]</h1>
+<p>@L["contacts.lead"]</p>
+@if ((bool)ViewBag.MailMissing)
+{
+    <p class="note">@L["contacts.no_mail"] @if (Current.User.IsAdmin) { <a href="/admin">@L["admin.title"]</a> }</p>
+}
+<ul class="rows simple">
+    @foreach (var c in Model)
+    {
+        <li>
+            <div class="who"><b>@c.Name</b><small>@L["contact." + c.Type.ToString().ToLowerInvariant()], @Ui.Address(c)</small>
+                @if (!c.IsVerified)
+                {
+                    <small class="why">@L["contact.unverified_text"]</small>
+                }
+            </div>
+            <div class="actions">
+                <form method="post" asp-antiforgery="true" action="/app/contacts/@c.Id/test"><button class="link">@L[c.IsVerified ? "contact.test" : "contact.resend"]</button></form>
+                <form method="post" asp-antiforgery="true" action="/app/contacts/@c.Id/delete" data-confirm="@L["contact.delete_confirm", c.Name]"><button class="link danger">@L["delete"]</button></form>
+            </div>
+        </li>
+    }
+</ul>
+<section class="block medium">
+    <h2>@L["contact.add"]</h2>
+    <partial name="_Errors" />
+    <form method="post" class="form" data-contact-form>
+        <label>@L["contact.type"]
+            <select name="Type">
+                @foreach (var t in Enum.GetValues<ContactType>())
+                {
+                    <option value="@t" selected="@(f.Type == t)">@L["contact." + t.ToString().ToLowerInvariant()]</option>
+                }
+            </select></label>
+        <label><span data-for="Email">@L["email"]</span><span data-for="Telegram">@L["contact.chat_id"]</span><span data-for="Slack Discord Webhook">@L["contact.url"]</span>
+            <input name="Address" value="@f.Address" maxlength="1000" autocomplete="off" required>
+            <small data-for="Email">@L["contact.email_hint"]</small>
+            <small data-for="Telegram">@L[(bool)ViewBag.TelegramMissing ? "contact.telegram_missing" : "contact.telegram_hint"]</small>
+            <small data-for="Webhook">@L["contact.webhook_hint"]</small></label>
+        <label>@L["contact.name"]<input name="Name" value="@f.Name" maxlength="100"></label>
+        <p class="muted">@L["contact.privacy"] <a href="/privacy">@L["privacy.title"]</a></p>
+        <button class="button">@L["contact.add"]</button>
+    </form>
+</section>
+@if (messages.Count > 0)
+{
+    <section class="block">
+        <h2>@L["messages.title"]</h2>
+        <div class="scroll"><table>
+            <thead><tr><th>@L["messages.subject"]</th><th>@L["contact.type"]</th><th>@L["messages.created"]</th><th>@L["messages.state"]</th></tr></thead>
+            <tbody>
+                @foreach (var o in messages)
+                {
+                    <tr><td>@o.Subject</td><td>@L["contact." + o.Channel.ToString().ToLowerInvariant()]</td><td>@Ui.Time(o.CreatedAtUtc)</td>
+                        <td>@(o.SentAtUtc is not null ? L["messages.sent"] : o.Failed ? L["messages.failed"] : L["messages.waiting"])@(o.LastError is null ? "" : $" ({o.LastError})")</td></tr>
+                }
+            </tbody>
+        </table></div>
+    </section>
+}

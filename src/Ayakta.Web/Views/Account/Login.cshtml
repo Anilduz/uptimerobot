@@ -1,0 +1,18 @@
+@model CredentialsForm
+@{ ViewData["Title"] = L["login"]; }
+<div class="narrow">
+    <h1>@L["login"]</h1>
+    <partial name="_Errors" />
+    <form method="post" class="form">
+        <input type="hidden" asp-for="ReturnUrl">
+        <label>@L["email"]<input asp-for="Email" type="email" autocomplete="username" required autofocus></label>
+        <label>@L["password"]<input name="Password" type="password" autocomplete="current-password" required></label>
+        <button class="button">@L["login"]</button>
+        <p class="muted">@L["login.privacy"] <a href="/privacy">@L["privacy.title"]</a></p>
+    </form>
+    <p><a href="/forgot">@L["forgot.title"]</a></p>
+    @if ((bool)ViewBag.CanRegister)
+    {
+        <p>@L["login.no_account"] <a href="/register">@L["register"]</a></p>
+    }
+</div>

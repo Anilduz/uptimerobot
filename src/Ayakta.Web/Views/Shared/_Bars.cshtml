@@ -1,0 +1,11 @@
+@model MonitorUptime
+@* One post per day. Height carries the state as well as color: a standing post is a good day, a broken one had an outage. *@
+<div class="bars" role="img" aria-label="@L["bars.label", Model.Days.Count, L.Percent(Model.Percent)]">
+    @foreach (var d in Model.Days)
+    {
+        var css = d.Percent switch { null => "none", >= 100 => "up", >= 99 => "part", _ => "down" };
+        var text = d.Percent is null ? L["bars.none"]
+            : d.Downtime == TimeSpan.Zero ? L["bars.up"] : L["bars.down", L.Percent(d.Percent), L.Duration(d.Downtime)];
+        <i class="@css" data-tip="@d.Day.ToString("d", CultureInfo.CurrentCulture): @text"></i>
+    }
+</div>

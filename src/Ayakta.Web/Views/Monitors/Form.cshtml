@@ -1,0 +1,71 @@
+@model MonitorFormModel
+@{
+    ViewData["Title"] = Model.Id is null ? L["monitor.add"] : L["monitor.edit"];
+    var i = Model.Input;
+}
+<div class="medium">
+    <h1>@ViewData["Title"]</h1>
+    <partial name="_Errors" />
+    <form method="post" class="form" data-monitor-form>
+        <fieldset class="types">
+            <legend>@L["monitor.what"]</legend>
+            @foreach (var type in Enum.GetValues<MonitorType>())
+            {
+                <label><input type="radio" name="Input.Type" value="@type" checked="@(i.Type == type)"><span><b>@Ui.Type(type)</b><small>@L[$"type.{type.ToString().ToLowerInvariant()}.help"]</small></span></label>
+            }
+        </fieldset>
+        <label data-for="Http Keyword Ping Port"><span data-for="Http Keyword">@L["monitor.url"]</span><span data-for="Ping Port">@L["monitor.host"]</span>
+            <input asp-for="Input.Target" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2000"></label>
+        <label data-for="Port">@L["monitor.port"]<input asp-for="Input.Port" type="number" min="1" max="65535"></label>
+        <div data-for="Keyword" class="pair">
+            <label>@L["monitor.keyword"]<input asp-for="Input.Keyword" maxlength="200"></label>
+            <label>@L["monitor.keyword_rule"]
+                <select name="Input.KeywordMustExist">
+                    <option value="true" selected="@i.KeywordMustExist">@L["monitor.keyword_must"]</option>
+                    <option value="false" selected="@(!i.KeywordMustExist)">@L["monitor.keyword_must_not"]</option>
+                </select></label>
+        </div>
+        <label>@L["name"]<input asp-for="Input.Name" maxlength="100"><small data-for="Http Keyword Ping Port">@L["monitor.name_hint"]</small></label>
+        <label><span data-for="Http Keyword Ping Port">@L["monitor.interval"]</span><span data-for="Heartbeat">@L["monitor.expected_every"]</span>
+            <select name="Input.IntervalSeconds">
+                @foreach (var s in MonitorService.Intervals.Where(s => s >= Model.MinInterval).Append(i.IntervalSeconds).Distinct().Order())
+                {
+                    <option value="@s" selected="@(s == i.IntervalSeconds)">@Ui.Interval(s)</option>
+                }
+            </select></label>
+        <label data-for="Heartbeat">@L["monitor.grace"]
+            <select name="Input.GraceSeconds">
+                @foreach (var s in new[] { 0, 60, 300, 900, 1800, 3600, 21600 }.Append(i.GraceSeconds).Distinct().Order())
+                {
+                    <option value="@s" selected="@(s == i.GraceSeconds)">@Ui.Interval(s)</option>
+                }
+            </select></label>
+        <fieldset>
+            <legend>@L["monitor.contacts"]</legend>
+            <div class="picks">
+                @foreach (var c in Model.Contacts)
+                {
+                    <label class="check"><input type="checkbox" name="Input.ContactIds" value="@c.Id" checked="@(i.ContactIds?.Contains(c.Id) ?? false)"> @c.Name @(c.IsVerified ? "" : $"({L["contact.unverified"]})")</label>
+                }
+            </div>
+            <a href="/app/contacts">@L["contact.manage"]</a>
+        </fieldset>
+        <details class="more" data-for="Http Keyword Ping Port">
+            <summary>@L["monitor.advanced"]</summary>
+            <div class="pair">
+                <label>@L["monitor.timeout"]<input asp-for="Input.TimeoutSeconds" type="number" min="1" max="60"></label>
+                <label>@L["monitor.threshold"]<input asp-for="Input.FailureThreshold" type="number" min="1" max="10"><small>@L["monitor.threshold_hint"]</small></label>
+            </div>
+            <div class="pair" data-for="Http Keyword">
+                <label>@L["monitor.status"]<input asp-for="Input.ExpectedStatus" maxlength="100"><small>@L["monitor.status_hint"]</small></label>
+                <label data-for="Http">@L["monitor.method"]
+                    <select name="Input.HttpMethod"><option selected="@(i.HttpMethod == "GET")">GET</option><option selected="@(i.HttpMethod == "HEAD")">HEAD</option></select></label>
+            </div>
+            <label class="check" data-for="Http Keyword"><input asp-for="Input.IgnoreTlsErrors"> @L["monitor.ignore_tls"]</label>
+        </details>
+        <div class="actions">
+            <button class="button">@L["save"]</button>
+            <a href="@(Model.Id is null ? "/app" : $"/app/monitors/{Model.Id}")">@L["cancel"]</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,11 @@
+@model CredentialsForm
+@{ ViewData["Title"] = L["forgot.title"]; }
+<div class="narrow">
+    <h1>@L["forgot.title"]</h1>
+    <p>@L["forgot.lead"]</p>
+    <form method="post" class="form">
+        <label>@L["email"]<input asp-for="Email" type="email" autocomplete="username" required autofocus></label>
+        <button class="button">@L["forgot.send"]</button>
+        <p class="muted">@L["login.privacy"] <a href="/privacy">@L["privacy.title"]</a></p>
+    </form>
+</div>

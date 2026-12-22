@@ -1,0 +1,11 @@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="errors" role="alert">
+        <ul>
+            @foreach (var e in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(m => m != "").Distinct())
+            {
+                <li>@e</li>
+            }
+        </ul>
+    </div>
+}

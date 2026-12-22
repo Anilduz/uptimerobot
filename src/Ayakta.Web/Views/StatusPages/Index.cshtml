@@ -1,0 +1,21 @@
+@model List<StatusPage>
+@{ ViewData["Title"] = L["nav.pages"]; }
+<div class="heading"><h1>@L["nav.pages"]</h1><a class="button" href="/app/status-pages/new">@L["page.add"]</a></div>
+<p>@L["pages.lead"]</p>
+<ul class="rows simple">
+    @foreach (var p in Model)
+    {
+        <li>
+            <div class="who"><a href="/app/status-pages/@p.Id">@p.Title</a><small>/s/@p.Slug, @L["page.monitor_count", p.Monitors.Count]</small>
+                @if (!p.IsPublished)
+                {
+                    <small class="why">@L["page.hidden"]</small>
+                }
+            </div>
+            @if (p.IsPublished)
+            {
+                <a href="/s/@p.Slug">@L["page.view"]</a>
+            }
+        </li>
+    }
+</ul>

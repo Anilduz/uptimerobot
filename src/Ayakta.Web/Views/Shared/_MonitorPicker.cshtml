@@ -1,0 +1,11 @@
+@model (List<SiteMonitor> All, List<int> Selected)
+<div class="picks">
+    @foreach (var m in Model.All)
+    {
+        <label class="check"><input type="checkbox" name="MonitorIds" value="@m.Id" checked="@Model.Selected.Contains(m.Id)"> @m.Name</label>
+    }
+    @if (Model.All.Count == 0)
+    {
+        <p class="muted">@L["monitors.empty"]</p>
+    }
+</div>

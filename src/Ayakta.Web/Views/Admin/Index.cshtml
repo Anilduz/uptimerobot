@@ -1,0 +1,56 @@
+@model SiteSettings
+@{ ViewData["Title"] = L["admin.title"]; }
+<div class="medium">
+    <h1>@L["admin.title"]</h1>
+    <p>@L["admin.lead"]</p>
+    <partial name="_Errors" />
+    <form method="post" class="form">
+        <fieldset>
+            <legend>@L["admin.general"]</legend>
+            <label>@L["admin.base_url"]<input asp-for="BaseUrl" type="url"><small>@L["admin.base_url_hint"]</small></label>
+            <label class="check"><input asp-for="RegistrationOpen"> @L["admin.registration"]</label>
+            <div class="pair">
+                <label>@L["admin.max_monitors"]<input asp-for="MaxMonitorsPerUser" type="number" min="1"></label>
+                <label>@L["admin.min_interval"]<input asp-for="MinIntervalSeconds" type="number" min="30"></label>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>@L["admin.mail"]</legend>
+            <div class="pair">
+                <label>@L["admin.smtp_host"]<input asp-for="SmtpHost" autocomplete="off"></label>
+                <label>@L["monitor.port"]<input asp-for="SmtpPort" type="number"></label>
+            </div>
+            <div class="pair">
+                <label>@L["admin.smtp_user"]<input asp-for="SmtpUser" autocomplete="off"></label>
+                <label>@L["password"]<input name="SmtpPassword" type="password" autocomplete="new-password" placeholder="@(Model.SmtpPassword != "" ? L["admin.secret_kept"] : "")"></label>
+            </div>
+            <label>@L["admin.smtp_from"]<input asp-for="SmtpFrom" type="email"></label>
+        </fieldset>
+        <fieldset>
+            <legend>Telegram</legend>
+            <label>@L["admin.telegram"]<input name="TelegramBotToken" type="password" autocomplete="new-password" placeholder="@(Model.TelegramBotToken != "" ? L["admin.secret_kept"] : "")"><small>@L["admin.telegram_hint"]</small></label>
+            @if (Model.TelegramBotToken != "")
+            {
+                <label class="check"><input type="checkbox" name="clearTelegram" value="true"> @L["admin.telegram_clear"]</label>
+            }
+        </fieldset>
+        <fieldset>
+            <legend>@L["admin.privacy"]</legend>
+            <p class="muted">@L["admin.privacy_hint"]</p>
+            <label>@L["admin.controller_name"]<input asp-for="ControllerName"></label>
+            <label>@L["admin.controller_address"]<input asp-for="ControllerAddress"></label>
+            <label>@L["email"]<input asp-for="ControllerEmail" type="email"></label>
+        </fieldset>
+        <fieldset>
+            <legend>@L["admin.checks"]</legend>
+            <label class="check"><input asp-for="AllowPrivateTargets"> @L["admin.private_targets"]</label>
+            <label>@L["admin.canary"]<input asp-for="CanaryHosts"><small>@L["admin.canary_hint"]</small></label>
+            <label>@L["admin.rdap"]<input asp-for="RdapBaseUrl"><small>@L["admin.rdap_hint"]</small></label>
+            <div class="pair">
+                <label>@L["admin.raw_days"]<input asp-for="RawRetentionDays" type="number" min="1" max="90"></label>
+                <label>@L["admin.history_days"]<input asp-for="HistoryRetentionDays" type="number" min="90" max="3650"></label>
+            </div>
+        </fieldset>
+        <button class="button">@L["save"]</button>
+    </form>
+</div>
