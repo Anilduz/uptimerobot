@@ -1,0 +1,30 @@
+# SQLite: docker compose up -d --build
+# SQL Server: cp .env.example .env, set the password, then
+#             docker compose --profile sqlserver up -d --build
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      Database__Provider: ${DATABASE_PROVIDER:-Sqlite}
+      ConnectionStrings__Default: ${DATABASE_CONNECTION:-Data Source=/data/ayakta.db}
+      ReverseProxy__Enabled: ${REVERSE_PROXY_ENABLED:-false}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+  sqlserver:
+    profiles: [sqlserver]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}
+    volumes:
+      - sqlserver:/var/opt/mssql
+    restart: unless-stopped
+
+volumes:
+  data:
+  sqlserver:
