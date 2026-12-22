@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ayakta.Web/Ayakta.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ayakta.Tests/Ayakta.Tests.csproj" />
+  </Folder>
+</Solution>
